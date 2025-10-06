@@ -1,0 +1,32 @@
+version: "3.9"
+
+services:
+  db:
+    image: postgres:16
+    container_name: my_postgres
+    restart: always
+    env_file:
+      - ./docker-compose.env
+    ports:
+      - "5433:5432"
+    volumes:
+      - ./config/db:/docker-entrypoint-initdb.d
+      - postgres_data:/var/lib/postgresql/data
+
+  pgadmin:
+    image: dpage/pgadmin4:latest
+    container_name: my_pgadmin
+    restart: always
+    env_file:
+      - ./docker-compose.env
+    ports:
+      - "8088:80"
+    depends_on:
+      - db
+    volumes:
+      - pgadmin_data:/var/lib/pgadmin
+      - ./config/pgadmin/server.json:/pgadmin4/servers.json:ro
+
+volumes:
+  postgres_data:
+  pgadmin_data:
